@@ -30,6 +30,7 @@ import {
     ShieldCheck,
     CreditCard
 } from 'lucide-react';
+import { useRouter } from 'next/navigation';
 import { useToast } from '@/hooks/use-toast';
 
 type BookingStep = 'doctor' | 'date' | 'time' | 'confirm' | 'success';
@@ -52,6 +53,7 @@ export default function EnhancedAppointmentBooking({
     patientId = 'pat-1',
     patientName = 'John Doe'
 }: EnhancedAppointmentBookingProps) {
+    const router = useRouter();
     const { toast } = useToast();
     const [currentStep, setCurrentStep] = useState<BookingStep>('doctor');
     const [isLoading, setIsLoading] = useState(false);
@@ -684,82 +686,50 @@ export default function EnhancedAppointmentBooking({
     // Step 5: Success
     if (currentStep === 'success' && bookingResult?.success) {
         return (
-            <div className="flex items-center justify-center min-h-[80vh] p-4 text-foreground animate-in zoom-in duration-500">
-                <Card className="p-12 max-w-2xl w-full text-center relative overflow-hidden shadow-[0_50px_100px_-20px_rgba(0,0,0,0.15)] rounded-[48px] border-none bg-card">
-                    {/* Abstract background blobs */}
-                    <div className="absolute -top-32 -left-32 w-80 h-80 bg-green-500/10 rounded-full blur-[100px] animate-pulse" />
-                    <div className="absolute -bottom-32 -right-32 w-80 h-80 bg-primary/10 rounded-full blur-[100px] animate-pulse" />
-
+            <div className="flex items-center justify-center min-h-[60vh] p-4 text-foreground animate-in zoom-in duration-500">
+                <Card className="p-10 max-w-2xl w-full text-center relative overflow-hidden shadow-2xl rounded-[40px] border-none bg-card">
                     <div className="relative z-10">
-                        <div className="bg-green-500 h-28 w-28 rounded-[36px] flex items-center justify-center mx-auto mb-10 shadow-2xl rotate-6 hover:rotate-0 transition-transform duration-500">
-                            <CheckCircle className="h-14 w-14 text-white" />
+                        <div className="bg-green-500 h-24 w-24 rounded-full flex items-center justify-center mx-auto mb-8 shadow-xl hover:scale-105 transition-transform duration-300">
+                            <CheckCircle className="h-12 w-12 text-white" />
                         </div>
 
-                        <h1 className="text-5xl font-black text-foreground mb-6 tracking-tighter">Confirmed!</h1>
-                        <p className="text-muted-foreground text-lg mb-12 max-w-md mx-auto leading-relaxed font-medium">
-                            Your health is our priority. A secure confirmation has been sent via <b>SMS</b> and <b>HIPAA Email</b>.
+                        <h1 className="text-4xl font-black text-foreground mb-4 tracking-tight">Booking Confirmed!</h1>
+                        <p className="text-muted-foreground text-base mb-10 max-w-md mx-auto font-medium">
+                            Your appointment has been successfully scheduled. A confirmation has been sent to your registered email.
                         </p>
 
-                        <div className="bg-muted/30 border-2 border-border/30 rounded-[40px] p-10 mb-12 text-left relative overflow-hidden group">
-                            <div className="flex justify-between items-start mb-10">
+                        <div className="bg-muted/40 border border-border/50 rounded-[32px] p-8 mb-10 text-left">
+                            <div className="flex justify-between items-start mb-8 border-b border-border/50 pb-6">
                                 <div>
-                                    <h4 className="text-[10px] font-black text-muted-foreground uppercase tracking-[0.3em] mb-2">Registry ID</h4>
-                                    <p className="text-3xl font-mono font-black text-primary tracking-tighter">{bookingResult.confirmationNumber}</p>
+                                    <h4 className="text-[10px] font-black text-muted-foreground uppercase tracking-widest mb-2">Booking Ref</h4>
+                                    <p className="text-2xl font-mono font-black text-primary tracking-tight">{bookingResult.confirmationNumber}</p>
                                 </div>
                                 <div className="text-right">
-                                    <h4 className="text-[10px] font-black text-muted-foreground uppercase tracking-[0.3em] mb-2">Provider</h4>
-                                    <p className="text-xl font-black text-foreground">{selectedDoctor?.name}</p>
+                                    <h4 className="text-[10px] font-black text-muted-foreground uppercase tracking-widest mb-2">Provider</h4>
+                                    <p className="text-xl font-bold text-foreground">{selectedDoctor?.name}</p>
                                 </div>
                             </div>
 
-                            <div className="grid grid-cols-2 gap-10 py-8 border-y border-border/50">
+                            <div className="grid grid-cols-2 gap-8">
                                 <div>
-                                    <h4 className="text-[10px] font-black text-muted-foreground uppercase tracking-[0.3em] mb-2">Arrival Date</h4>
-                                    <p className="font-black text-foreground text-lg italic">
-                                        {selectedDate?.toLocaleDateString('en-US', { day: 'numeric', month: 'long' })}
+                                    <h4 className="text-[10px] font-black text-muted-foreground uppercase tracking-widest mb-2">Date</h4>
+                                    <p className="font-bold text-foreground text-lg">
+                                        {selectedDate?.toLocaleDateString('en-US', { day: 'numeric', month: 'long', year: 'numeric' })}
                                     </p>
                                 </div>
                                 <div>
-                                    <h4 className="text-[10px] font-black text-muted-foreground uppercase tracking-[0.3em] mb-2">Check-in Time</h4>
-                                    <p className="font-black text-primary text-2xl">{selectedSlot?.startTime}</p>
+                                    <h4 className="text-[10px] font-black text-muted-foreground uppercase tracking-widest mb-2">Time</h4>
+                                    <p className="font-bold text-primary text-xl">{selectedSlot?.startTime}</p>
                                 </div>
-                            </div>
-
-                            <div className="mt-10 flex flex-col sm:flex-row items-center justify-between gap-8">
-                                <div className="flex items-center gap-8">
-                                    {bookingResult.notifications?.emailSent && (
-                                        <div className="flex items-center gap-3 text-green-600 font-black text-[10px] uppercase tracking-widest">
-                                            <div className="h-2 w-2 rounded-full bg-green-500 animate-[ping_1.5s_infinite]" />
-                                            <Mail className="h-4 w-4" />
-                                            <span>Email Sent</span>
-                                        </div>
-                                    )}
-                                    {bookingResult.notifications?.smsSent && (
-                                        <div className="flex items-center gap-3 text-green-600 font-black text-[10px] uppercase tracking-widest">
-                                            <div className="h-2 w-2 rounded-full bg-green-500 animate-[ping_2s_infinite]" />
-                                            <Phone className="h-4 w-4" />
-                                            <span>SMS Sent</span>
-                                        </div>
-                                    )}
-                                    {!bookingResult.notifications?.emailSent && !bookingResult.notifications?.smsSent && (
-                                        <div className="flex items-center gap-3 text-amber-600 font-black text-[10px] uppercase tracking-widest">
-                                            <AlertCircle className="h-4 w-4" />
-                                            <span>Notifications Pending</span>
-                                        </div>
-                                    )}
-                                </div>
-                                <Button variant="ghost" size="sm" className="font-black text-[10px] uppercase tracking-[0.2em] text-primary hover:bg-primary/5 rounded-full px-6">
-                                    Download Summary
-                                </Button>
                             </div>
                         </div>
 
-                        <div className="flex flex-col sm:flex-row gap-6">
-                            <Button className="flex-1 h-20 rounded-[28px] font-black text-lg shadow-2xl active:scale-95 transition-all" onClick={resetBooking}>
-                                New Booking
+                        <div className="flex flex-col sm:flex-row gap-4">
+                            <Button className="flex-1 h-16 rounded-[24px] font-bold text-lg shadow-lg active:scale-95 transition-all" onClick={resetBooking}>
+                                Book Another
                             </Button>
-                            <Button variant="outline" className="flex-1 h-20 rounded-[28px] font-black text-lg border-2 hover:bg-muted/50 active:scale-95 transition-all" onClick={() => window.location.reload()}>
-                                Patient Home
+                            <Button variant="outline" className="flex-1 h-16 rounded-[24px] font-bold text-lg border-2 hover:bg-muted/50 active:scale-95 transition-all" onClick={() => router.push('/')}>
+                                Go Home
                             </Button>
                         </div>
                     </div>
